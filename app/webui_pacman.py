@@ -355,7 +355,12 @@ STATE: dict = {}
 
 
 def init_state(config: SanaConfig, ckpt_path: str, ckpt_name: str, cfg_scale: float, steps: int, seed_data_path: str, use_trt: bool = False, onnx_dir: str = "output/onnx"):
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    if torch.cuda.is_available():
+        device = "cuda"
+    elif torch.backends.mps.is_available():
+        device = "mps"
+    else:
+        device = "cpu"
     os.makedirs(config.work_dir, exist_ok=True)
     os.makedirs(config.train.null_embed_root, exist_ok=True)
 

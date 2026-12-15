@@ -26,6 +26,7 @@
   .subtitle {
     font-size: 0.8rem;
     color: #888;
+    text-align: center;
     margin-bottom: 16px;
   }
   #game-container {
@@ -46,7 +47,7 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    min-width: 200px;
+    width: 220px;
   }
   .panel {
     background: #15151f;
@@ -93,14 +94,16 @@
     border-color: #443333;
   }
   .btn.reset-btn:hover { background: #3a2222; border-color: #ff4444; color: #ff4444; }
-  .btn.no-action { grid-column: 1 / 4; }
+  .btn.no-action, #pause-btn { grid-column: 1 / 4; }
   #status {
     font-size: 0.8rem;
-    color: #666;
+    color: #bbb;
+    overflow-wrap: anywhere;
     text-align: center;
-    margin-top: 8px;
     min-height: 1.2em;
+    order: -1;
   }
+  #status.error { color: #ff8585; }
   .loading {
     position: absolute;
     top: 50%; left: 50%;
@@ -119,8 +122,17 @@
   }
   .help {
     font-size: 0.75rem;
-    color: #666;
+    color: #aaa;
     line-height: 1.6;
+  }
+  @media (max-width: 792px) {
+    body { padding: 12px; }
+    #game-container { width: min(100%, 512px); flex-direction: column; gap: 8px; }
+    #game-container > div { width: 100%; }
+    #canvas { display: block; width: 100%; height: auto; }
+    #sidebar .controls-panel { order: -1; }
+    #status { order: -2; }
+    .btn { min-height: 44px; }
   }
 </style>
 </head>
@@ -143,7 +155,7 @@
         <div class="stat"><span>FPS Cap</span><span class="val"><input type="range" id="fps-cap" min="1" max="60" value="60" style="width:80px;vertical-align:middle"><span id="fps-cap-val" style="margin-left:6px;font-size:0.85rem">60</span></span></div>
         <div class="stat"><span>Last action</span><span class="val" id="stat-action">—</span></div>
       </div>
-      <div class="panel">
+      <div class="panel controls-panel">
         <h3>Controls</h3>
         <div class="controls">
           <div></div>
@@ -153,6 +165,7 @@
           <button class="btn" data-action="DOWN">▼</button>
           <button class="btn" data-action="RIGHT">▶</button>
           <button class="btn no-action" data-action="NO_ACTION">NO ACTION</button>
+          <button class="btn" id="pause-btn" hidden>Pause</button>
           <button class="btn reset-btn" id="reset-btn">↻ NEW EPISODE</button>
         </div>
       </div>
@@ -162,10 +175,10 @@
           <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">↑</span> <span class="kbd">↓</span> — move<br>
           <span class="kbd">Space</span> — no action<br>
           <span class="kbd">R</span> — new episode<br>
-          Server streams frames at native speed (no rate cap). Press a key to send an action; if none is queued, NO_ACTION is sent. RTT is input-lag, not a per-frame tax.
+          Use the keys or buttons to choose the next action. Without input, the next frame uses NO_ACTION. The FPS cap limits playback speed.
         </div>
       </div>
-      <div id="status"></div>
+      <div id="status" role="status"></div>
     </div>
   </div>
 

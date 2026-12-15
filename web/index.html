@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#deddd7">
+  <title>Pacman — Sana World Model</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f9ad21' d='M7 6h6L6 26H0z'/%3E%3Cpath fill='%23fe7125' d='M16 6h6l-7 20H9z'/%3E%3Cpath fill='%23db3a19' d='M25 6h6l-7 20h-6z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body data-state="loading">
+  <main class="console">
+    <header>
+      <span class="stripes" aria-hidden="true"></span>
+      <h1>Pacman</h1>
+      <span class="model">Sana <span>World Model</span></span>
+      <button id="help-btn" aria-label="How it works and controls" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.55 2.55 0 1 1 4 2.1C12 12 12 12.4 12 13.2M12 16.4v.1"/></svg>
+        <span>How it works</span>
+      </button>
+    </header>
+
+    <section class="monitor" aria-label="Model output">
+      <div class="screen">
+        <canvas id="canvas" width="256" height="256" aria-label="Predicted frame. Swipe here or use the direction pad."></canvas>
+        <div id="overlay">
+          <div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <strong id="message" role="status">Loading model…</strong>
+          <span id="detail">First visit · ~12 MB download</span>
+          <button id="retry" hidden>Try again</button>
+        </div>
+      </div>
+      <div class="readout">
+        <span class="status"><i></i><b id="backend">Starting</b></span>
+        <span class="frame">Frame <b id="stat-frame">0</b></span>
+        <span><b id="stat-latency">—</b> ms</span>
+        <span><b id="stat-fps">—</b> fps</span>
+      </div>
+    </section>
+
+    <section class="deck" aria-label="Controls">
+      <div class="direction">
+        <div class="pad" role="group" aria-label="Direction pad" inert>
+          <button data-action="UP" aria-label="Up" aria-keyshortcuts="ArrowUp W"></button>
+          <button data-action="LEFT" aria-label="Left" aria-keyshortcuts="ArrowLeft A"></button>
+          <button data-action="NO_ACTION" aria-label="No action" aria-keyshortcuts="Space"></button>
+          <button data-action="RIGHT" aria-label="Right" aria-keyshortcuts="ArrowRight D"></button>
+          <button data-action="DOWN" aria-label="Down" aria-keyshortcuts="ArrowDown S"></button>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="pause-btn" aria-keyshortcuts="P" disabled>
+          <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg>
+          <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg>
+          <span>Pause</span>
+        </button>
+        <button id="reset-btn" aria-keyshortcuts="R" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4v6h6M4 10a8 8 0 1 1 1 6"/></svg>
+          Restart
+        </button>
+      </div>
+      <div class="limit">
+        <label for="fps-cap">Frame limit</label>
+        <output for="fps-cap" id="fps-cap-val">15 FPS</output>
+        <input id="fps-cap" type="range" min="1" max="60" value="15" aria-valuetext="15 frames per second">
+      </div>
+      <div class="legend">
+        <span class="keyboard"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> or WASD to move</span>
+        <span class="touch">Swipe the screen or hold a direction</span>
+        <span class="vents" aria-hidden="true"></span>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <form method="dialog">
+      <button class="close" aria-label="Close instructions" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <h2 id="help-title">How it works</h2>
+      <p>Each frame is a prediction. Sana uses the last three frames and your input to draw the next one. It runs on your device, so speed varies and the scene can drift.</p>
+      <dl>
+        <dt>Move</dt><dd>Swipe the screen, hold a direction, or use the arrow keys or WASD.</dd>
+        <dt>No action</dt><dd>Release the controls, tap the center, or press Space.</dd>
+        <dt>Pause</dt><dd>Press P to pause or resume.</dd>
+        <dt>Restart</dt><dd>Press R to return to the opening frame.</dd>
+      </dl>
+      <p>Lower the frame limit to slow playback and reduce power use. WebGPU uses the GPU. WASM is the slower CPU fallback.</p>
+      <button class="done">Got it</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -297,8 +297,8 @@ class SanaMS(Sana):
                         )
                     )
                     .unsqueeze(0)
-                    .to(x.device)
                     .to(self.dtype)
+                    .to(x.device)
                 )
             x += self.pos_embed_ms  # (N, T, D), where T = H * W / patch_size ** 2
         else:

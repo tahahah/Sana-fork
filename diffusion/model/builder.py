@@ -25,8 +25,11 @@ from termcolor import colored
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, T5EncoderModel, T5Tokenizer
 from transformers import logging as transformers_logging
 
-from diffusion.model.dc_ae.efficientvit.ae_model_zoo import DCAE_HF
 from diffusion.model.utils import set_fp32_attention, set_grad_checkpoint
+from diffusion.utils.import_utils import is_triton_module_available
+
+if is_triton_module_available():
+    from diffusion.model.dc_ae.efficientvit.ae_model_zoo import DCAE_HF
 
 MODELS = Registry("models")
 
@@ -92,6 +95,8 @@ def get_vae(name, model_path, device="cuda", finetuned_decoder=None):
             vae.config.shift_factor = 0
         return vae
     elif "dc-ae" in name:
+        if not is_triton_module_available():
+            raise ImportError("DC-AE requires Triton.")
         print(colored(f"[DC-AE] Loading model from {model_path}", attrs=["bold"]))
         dc_ae = DCAE_HF.from_pretrained(model_path).to(device).eval()
         # Set scaling factor from config if not already set
